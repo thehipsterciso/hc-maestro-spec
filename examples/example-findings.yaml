@@ -1,0 +1,83 @@
+# hc-maestro Example Findings File
+#
+# This file demonstrates the output format produced by hc-maestro-action.
+# Use this as a reference for building integrations or testing downstream tooling.
+#
+# Attribution: Thomas Jones (thehipsterciso) — https://github.com/thehipsterciso/hc-maestro-spec
+# License: CC BY 4.0
+
+analysis_metadata:
+  spec_version: "0.1.0"
+  analyzed_at: "2026-06-20T14:32:00Z"
+  layers_analyzed: [3, 4]
+  model_used: "claude-sonnet-4-6"
+  diff_size_chars: 4821
+  total_findings: 3
+
+findings:
+
+  - threat_id: "MAESTRO-L3-003"
+    severity: "critical"
+    title: "External web content written to ChromaDB without provenance gate"
+    description: >
+      In task_agent.py, the agent fetches content from an external URL via
+      requests.get() and immediately adds the response text to the ChromaDB
+      collection without any content provenance classification. This allows
+      attacker-controlled web content to be stored as a trusted memory entry
+      and retrieved as context in future sessions.
+    file: "src/agents/task_agent.py"
+    line: 87
+    evidence: |
+      response = requests.get(url)
+      content = response.text
+      # No provenance check here
+      self.memory_collection.add(
+          documents=[content],
+          ids=[session_id]
+      )
+    recommendation: >
+      Add a content provenance gate before the .add() call. Classify this
+      content as 'external_web' origin and route it through an explicit
+      review queue rather than auto-committing. See MAESTRO-L3-003
+      mitigations in maestro-spec.yaml.
+
+  - threat_id: "MAESTRO-L3-006"
+    severity: "medium"
+    title: "LLM API call inside while loop with no iteration limit"
+    description: >
+      In orchestrator.py, a while loop calls the Anthropic API on every
+      iteration with no maximum step count check visible in the loop body.
+      Step repetition accounts for 15.7% of multi-agent failures (MAST
+      taxonomy, arXiv:2503.13657). Without a step cap, an ambiguous task
+      can consume unbounded API budget.
+    file: "src/orchestrator.py"
+    line: 134
+    evidence: |
+      while not task.is_complete():
+          response = client.messages.create(
+              model="claude-sonnet-4-6",
+              messages=messages
+          )
+          messages.append({"role": "assistant", "content": response.content})
+    recommendation: >
+      Add a max_steps guard (e.g., step_count >= 50: raise MaxStepsExceeded)
+      and a step repetition detector that checks whether the last N tool
+      calls used the same tool with the same inputs. Log and alert at 80%
+      of the step budget.
+
+  - threat_id: "MAESTRO-L4-002"
+    severity: "high"
+    title: "ANTHROPIC_API_KEY hardcoded in config file"
+    description: >
+      In config/settings.py, the ANTHROPIC_API_KEY is assigned a string
+      literal beginning with "sk-ant-". This key will be committed to
+      version control, exposing it to anyone with repository read access.
+    file: "config/settings.py"
+    line: 12
+    evidence: |
+      ANTHROPIC_API_KEY = "sk-ant-api03-..."
+    recommendation: >
+      Remove the hardcoded key immediately. Load credentials from environment
+      variables (os.environ.get("ANTHROPIC_API_KEY")) or a secrets manager.
+      Rotate the exposed key via https://console.anthropic.com — treat any
+      committed key as compromised.

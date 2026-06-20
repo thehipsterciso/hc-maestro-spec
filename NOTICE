@@ -1,0 +1,47 @@
+hc-maestro-spec — MAESTRO-as-Code Threat Specification
+Copyright 2026 Thomas Jones
+
+Attribution: Thomas Jones (thehipsterciso)
+GitHub: https://github.com/thehipsterciso/hc-maestro-spec
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+SPECIFICATION AND DOCUMENTATION LICENSE (CC BY 4.0)
+
+The threat specification (maestro-spec.yaml), human-readable
+specification (SPEC.md), and documentation files in this repository are
+licensed under the Creative Commons Attribution 4.0 International License.
+
+You may share and adapt this material for any purpose, provided you:
+  1. Give appropriate credit to Thomas Jones (thehipsterciso)
+  2. Provide a link to: https://github.com/thehipsterciso/hc-maestro-spec
+  3. Indicate if changes were made
+
+Required attribution text for any use of this specification:
+
+  "MAESTRO-as-Code by Thomas Jones (thehipsterciso) —
+   https://github.com/thehipsterciso/hc-maestro-spec"
+
+Full license text: https://creativecommons.org/licenses/by/4.0/legalcode
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+CODE LICENSE (Apache-2.0)
+
+The schema files (schema/), validator scripts, and code components of this
+repository are licensed under the Apache License, Version 2.0.
+
+You may not use these files except in compliance with the License.
+A copy of the License is available at:
+  https://www.apache.org/licenses/LICENSE-2.0
+
+━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+RELATIONSHIP TO MAESTRO (CSA)
+
+MAESTRO (Multi-Agent Environment Safety and Threat Response Orchestration)
+is a framework published by the Cloud Security Alliance (February 2025).
+
+hc-maestro-spec is an independent, machine-executable implementation of
+the MAESTRO framework. It is not affiliated with or endorsed by the Cloud
+Security Alliance.
